@@ -1,6 +1,6 @@
-﻿<#
+<#
 .SYNOPSIS
-    Safety.psm1 - Admin elevation, restore points, pre-flight checks for 99SAK v2
+    Safety.psm1 - Admin elevation, restore points, pre-flight checks for 99SAK v3
 #>
 
 # ---------------------------------------------------------------------------
@@ -14,18 +14,37 @@ function Is-Admin {
 }
 
 function Ensure-Admin {
+    <#
+        Relaunches the calling script elevated (UAC prompt) and exits this
+        instance. ScriptPath must be the entry script, not this module.
+    #>
+    param([string]$ScriptPath, [string]$ArgumentString = '')
     if (Is-Admin) { return }
     Write-Host ''
-    Write-Host '  Requires Administrator privileges. Relaunching elevated...' -ForegroundColor Yellow
+    Write-Host '  Administrator rights are required. Requesting elevation...' -ForegroundColor Yellow
+    $exe = (Get-Process -Id $PID).Path
+    if (-not $exe) { $exe = 'powershell.exe' }
     try {
-        Start-Process -FilePath 'powershell.exe' `
-            -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`"" `
+        Start-Process -FilePath $exe `
+            -ArgumentList ("-NoProfile -ExecutionPolicy Bypass -File `"{0}`" {1}" -f $ScriptPath, $ArgumentString) `
             -Verb RunAs -ErrorAction Stop
     } catch {
-        Write-Host '  Could not auto-elevate. Please right-click the launcher and select Run as Administrator.' -ForegroundColor Red
+        Write-Host '  Elevation was declined or failed. Right-click 99SAK.bat and choose "Run as administrator".' -ForegroundColor Red
         Pause-ForUser
     }
     exit
+}
+
+function Get-OutputFolder {
+    <#
+        Returns Desktop\99SAK-Reports (created on demand). Falls back to the
+        user profile when the Desktop is unavailable or redirected.
+    #>
+    $desk = [Environment]::GetFolderPath('Desktop')
+    if (-not $desk -or -not (Test-Path $desk)) { $desk = $env:USERPROFILE }
+    $dir = Join-Path $desk '99SAK-Reports'
+    if (-not (Test-Path $dir)) { New-Item -Path $dir -ItemType Directory -Force | Out-Null }
+    return $dir
 }
 
 # ---------------------------------------------------------------------------
@@ -120,3 +139,5 @@ function Save-NetworkSnapshot {
         return $path
     } catch { return $null }
 }
+
+Export-ModuleMember -Function *

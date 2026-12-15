@@ -85,7 +85,7 @@ function Export-LogToFile {
         return $false
     }
     if (-not $OutPath) {
-        $OutPath = Join-Path $env:USERPROFILE "Desktop\99SAK_log_$Date.txt"
+        $OutPath = Join-Path (Get-OutputFolder) "99SAK_log_$Date.txt"
     }
     try {
         $lines | Out-File -FilePath $OutPath -Encoding UTF8 -Force

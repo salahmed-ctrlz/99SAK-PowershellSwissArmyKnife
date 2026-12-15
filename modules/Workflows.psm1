@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Workflows.psm1 - Guided multi-step safety workflows for 99SAK v2
     Each workflow: pre-flight check, auto restore point, animated steps,
@@ -36,7 +36,7 @@ function Invoke-WorkflowStep {
 
 function Export-WorkflowReport {
     param([string]$Title, [System.Collections.ArrayList]$Results, [string[]]$Lines)
-    $out  = Join-Path $env:USERPROFILE "Desktop\99SAK_workflow_$(Get-Date -Format 'yyyyMMdd_HHmmss').txt"
+    $out  = Join-Path (Get-OutputFolder) "99SAK_workflow_$(Get-Date -Format 'yyyyMMdd_HHmmss').txt"
     $text = @()
     $text += "99SAK Workflow Report"
     $text += ("Workflow: {0}" -f $Title)
@@ -226,7 +226,7 @@ function Invoke-HealthCheckWorkflow {
     Write-Host ("  Summary: {0} error(s), {1} warning(s)" -f $errors, $warns) -ForegroundColor $(
         if ($errors -gt 0) { 'Red' } elseif ($warns -gt 0) { 'Yellow' } else { 'Green' })
 
-    $save = Read-InputWithBossKey 'Save report to Desktop? (Y/N)'
+    $save = Read-InputWithBossKey 'Save report to Desktop\99SAK-Reports? (Y/N)'
     if ($save.ToUpper() -eq 'Y') {
         Export-WorkflowReport -Title $title -Results $results -Lines $output
     }
@@ -305,7 +305,7 @@ function Invoke-SystemRepairWorkflow {
     Write-Host ''
     Show-WorkflowReport -Results $results
 
-    $save = Read-InputWithBossKey 'Save report to Desktop? (Y/N)'
+    $save = Read-InputWithBossKey 'Save report to Desktop\99SAK-Reports? (Y/N)'
     if ($save.ToUpper() -eq 'Y') { Export-WorkflowReport -Title $title -Results $results -Lines @() }
 
     $reboot = Read-InputWithBossKey 'Reboot now? (Y/N)'
@@ -418,7 +418,7 @@ function Invoke-NetworkResetWorkflow {
     Show-WorkflowReport -Results $results
     Write-Host '  Note: full effect requires a reboot.' -ForegroundColor DarkGray
 
-    $save = Read-InputWithBossKey 'Save report to Desktop? (Y/N)'
+    $save = Read-InputWithBossKey 'Save report to Desktop\99SAK-Reports? (Y/N)'
     if ($save.ToUpper() -eq 'Y') { Export-WorkflowReport -Title $title -Results $results -Lines @() }
 
     $reboot = Read-InputWithBossKey 'Reboot now? (Y/N)'
@@ -618,7 +618,7 @@ function Invoke-SafetyBackupWorkflow {
     $ans = Read-InputWithBossKey 'Start safety backup? (Y/N)'
     if ($ans.ToUpper() -ne 'Y') { return }
 
-    $desk  = [Environment]::GetFolderPath('Desktop')
+    $desk  = Get-OutputFolder
     $ts    = Get-Date -Format 'yyyyMMdd_HHmmss'
     $total = 6
 
