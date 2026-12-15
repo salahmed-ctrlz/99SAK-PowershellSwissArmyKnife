@@ -1,6 +1,10 @@
-# Logs directory — auto-created at runtime, not committed
+# Runtime output (auto-created, never committed)
 Logs/
+Downloads/
+Reports/
+*.log
 
 # OS artifacts
 Thumbs.db
+desktop.ini
 .DS_Store

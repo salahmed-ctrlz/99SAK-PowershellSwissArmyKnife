@@ -1,0 +1,252 @@
+{
+  "_comment": "Official vendor download sources only. Sources are tried in order. types: direct (fixed vendor URL), github (vendor's own GitHub releases, latest stable), scrape (vendor's own download index page, highest version wins). signer = expected text in the Authenticode certificate subject; leave empty when the vendor does not sign.",
+  "items": [
+    { "id": "chrome",      "name": "Google Chrome",                 "category": "Browsers", "vendor": "Google",
+      "desc": "Offline (standalone) enterprise MSI, installs without further downloads.",
+      "signer": "Google", "winget": "Google.Chrome",
+      "sources": [
+        { "type": "direct", "url": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi", "file": "GoogleChromeStandaloneEnterprise64.msi" },
+        { "type": "direct", "url": "https://dl.google.com/chrome/install/latest/chrome_installer.exe", "file": "ChromeSetup.exe" }
+      ] },
+    { "id": "firefox",     "name": "Mozilla Firefox",               "category": "Browsers", "vendor": "Mozilla",
+      "desc": "Latest release, 64-bit, English (US).",
+      "signer": "Mozilla", "winget": "Mozilla.Firefox",
+      "sources": [
+        { "type": "direct", "url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=en-US", "file": "FirefoxSetup.exe" }
+      ] },
+    { "id": "brave",       "name": "Brave Browser",                 "category": "Browsers", "vendor": "Brave Software",
+      "desc": "Standalone installer from Brave's official GitHub releases.",
+      "signer": "Brave Software", "winget": "Brave.Brave",
+      "sources": [
+        { "type": "github", "repo": "brave/brave-browser", "asset": "^BraveBrowserStandaloneSetup\\.exe$" },
+        { "type": "direct", "url": "https://laptop-updates.brave.com/latest/winx64", "file": "BraveBrowserSetup.exe" }
+      ] },
+    { "id": "opera",       "name": "Opera",                         "category": "Browsers", "vendor": "Opera",
+      "desc": "Online installer, stable channel.",
+      "signer": "Opera", "winget": "Opera.Opera",
+      "sources": [
+        { "type": "direct", "url": "https://net.geo.opera.com/opera/stable/windows", "file": "OperaSetup.exe" }
+      ] },
+
+    { "id": "malwarebytes","name": "Malwarebytes",                  "category": "Security", "vendor": "Malwarebytes",
+      "desc": "Anti-malware scanner and remover. Free scan after trial.",
+      "signer": "Malwarebytes", "winget": "Malwarebytes.Malwarebytes",
+      "sources": [
+        { "type": "direct", "url": "https://downloads.malwarebytes.com/file/mb-windows", "file": "MBSetup.exe" }
+      ] },
+    { "id": "adwcleaner",  "name": "Malwarebytes AdwCleaner",       "category": "Security", "vendor": "Malwarebytes",
+      "desc": "Portable adware, PUP and browser hijacker cleaner. No install needed.",
+      "signer": "Malwarebytes", "winget": "Malwarebytes.AdwCleaner",
+      "sources": [
+        { "type": "direct", "url": "https://downloads.malwarebytes.com/file/adwcleaner", "file": "adwcleaner.exe" }
+      ] },
+    { "id": "msert",       "name": "Microsoft Safety Scanner",      "category": "Security", "vendor": "Microsoft",
+      "desc": "Portable on-demand scanner with current Defender signatures (expires after 10 days).",
+      "signer": "Microsoft Corporation", "winget": "",
+      "sources": [
+        { "type": "direct", "url": "https://go.microsoft.com/fwlink/?LinkId=212732", "file": "MSERT.exe" }
+      ] },
+    { "id": "eset-online", "name": "ESET Online Scanner",           "category": "Security", "vendor": "ESET",
+      "desc": "Portable second-opinion scanner.",
+      "signer": "ESET", "winget": "",
+      "sources": [
+        { "type": "direct", "url": "https://download.eset.com/com/eset/tools/online_scanner/latest/esetonlinescanner.exe", "file": "esetonlinescanner.exe" }
+      ] },
+
+    { "id": "anydesk",     "name": "AnyDesk",                       "category": "Remote support", "vendor": "AnyDesk",
+      "desc": "Portable remote desktop client, runs without install.",
+      "signer": "AnyDesk", "winget": "AnyDesk.AnyDesk",
+      "sources": [
+        { "type": "direct", "url": "https://download.anydesk.com/AnyDesk.exe", "file": "AnyDesk.exe" }
+      ] },
+    { "id": "teamviewer-qs","name": "TeamViewer QuickSupport",      "category": "Remote support", "vendor": "TeamViewer",
+      "desc": "Run-only support module for the end user, no install.",
+      "signer": "TeamViewer", "winget": "",
+      "sources": [
+        { "type": "direct", "url": "https://download.teamviewer.com/download/TeamViewerQS_x64.exe", "file": "TeamViewerQS_x64.exe" }
+      ] },
+    { "id": "teamviewer",  "name": "TeamViewer (full)",             "category": "Remote support", "vendor": "TeamViewer",
+      "desc": "Full TeamViewer installer.",
+      "signer": "TeamViewer", "winget": "TeamViewer.TeamViewer",
+      "sources": [
+        { "type": "direct", "url": "https://download.teamviewer.com/download/TeamViewer_Setup_x64.exe", "file": "TeamViewer_Setup_x64.exe" }
+      ] },
+    { "id": "rustdesk",    "name": "RustDesk",                      "category": "Remote support", "vendor": "RustDesk",
+      "desc": "Open-source remote desktop, latest stable from official GitHub releases.",
+      "signer": "", "winget": "RustDesk.RustDesk",
+      "sources": [
+        { "type": "github", "repo": "rustdesk/rustdesk", "asset": "^rustdesk-[\\d.]+-x86_64\\.exe$" }
+      ] },
+
+    { "id": "sysinternals","name": "Sysinternals Suite",            "category": "Sysadmin tools", "vendor": "Microsoft",
+      "desc": "Process Explorer, Autoruns, TCPView, PsTools and 60+ more (zip).",
+      "signer": "", "winget": "",
+      "sources": [
+        { "type": "direct", "url": "https://download.sysinternals.com/files/SysinternalsSuite.zip", "file": "SysinternalsSuite.zip" }
+      ] },
+    { "id": "autoruns",    "name": "Autoruns",                      "category": "Sysadmin tools", "vendor": "Microsoft",
+      "desc": "Every auto-start location in one view. The persistence hunter (zip).",
+      "signer": "", "winget": "",
+      "sources": [
+        { "type": "direct", "url": "https://download.sysinternals.com/files/Autoruns.zip", "file": "Autoruns.zip" }
+      ] },
+    { "id": "procexp",     "name": "Process Explorer",              "category": "Sysadmin tools", "vendor": "Microsoft",
+      "desc": "Task Manager on steroids, with VirusTotal lookups (zip).",
+      "signer": "", "winget": "",
+      "sources": [
+        { "type": "direct", "url": "https://download.sysinternals.com/files/ProcessExplorer.zip", "file": "ProcessExplorer.zip" }
+      ] },
+    { "id": "tcpview",     "name": "TCPView",                       "category": "Sysadmin tools", "vendor": "Microsoft",
+      "desc": "Live view of every TCP/UDP endpoint and owning process (zip).",
+      "signer": "", "winget": "",
+      "sources": [
+        { "type": "direct", "url": "https://download.sysinternals.com/files/TCPView.zip", "file": "TCPView.zip" }
+      ] },
+    { "id": "putty",       "name": "PuTTY",                         "category": "Sysadmin tools", "vendor": "Simon Tatham",
+      "desc": "SSH, telnet and serial client (64-bit MSI).",
+      "signer": "Simon Tatham", "winget": "PuTTY.PuTTY",
+      "sources": [
+        { "type": "direct", "url": "https://the.earth.li/~sgtatham/putty/latest/w64/putty-64bit-installer.msi", "file": "putty-64bit-installer.msi" }
+      ] },
+    { "id": "wireshark",   "name": "Wireshark",                     "category": "Sysadmin tools", "vendor": "Wireshark Foundation",
+      "desc": "Packet capture and protocol analyzer.",
+      "signer": "Wireshark", "winget": "WiresharkFoundation.Wireshark",
+      "sources": [
+        { "type": "scrape", "page": "https://www.wireshark.org/download/win64/", "pattern": "href=\"(Wireshark-[\\d.]+-x64\\.exe)\"" }
+      ] },
+    { "id": "notepadpp",   "name": "Notepad++",                     "category": "Sysadmin tools", "vendor": "Notepad++",
+      "desc": "Editor for configs, logs and scripts.",
+      "signer": "Notepad++", "winget": "Notepad++.Notepad++",
+      "sources": [
+        { "type": "github", "repo": "notepad-plus-plus/notepad-plus-plus", "asset": "^npp\\.[\\d.]+\\.Installer\\.x64\\.exe$" }
+      ] },
+    { "id": "7zip",        "name": "7-Zip",                         "category": "Sysadmin tools", "vendor": "Igor Pavlov",
+      "desc": "Archive manager (zip, 7z, rar, iso, tar).",
+      "signer": "", "winget": "7zip.7zip",
+      "sources": [
+        { "type": "github", "repo": "ip7z/7zip", "asset": "^7z\\d+-x64\\.exe$" }
+      ] },
+    { "id": "everything",  "name": "Everything",                    "category": "Sysadmin tools", "vendor": "voidtools",
+      "desc": "Instant file name search across all NTFS drives.",
+      "signer": "voidtools", "winget": "voidtools.Everything",
+      "sources": [
+        { "type": "scrape", "page": "https://www.voidtools.com/downloads/", "pattern": "href=\"(/Everything-[\\d.]+\\.x64-Setup\\.exe)\"" }
+      ] },
+    { "id": "pwsh",        "name": "PowerShell 7",                  "category": "Sysadmin tools", "vendor": "Microsoft",
+      "desc": "Latest stable PowerShell 7 (x64 MSI).",
+      "signer": "Microsoft Corporation", "winget": "Microsoft.PowerShell",
+      "sources": [
+        { "type": "github", "repo": "PowerShell/PowerShell", "asset": "^PowerShell-[\\d.]+-win-x64\\.msi$" }
+      ] },
+    { "id": "terminal",    "name": "Windows Terminal",              "category": "Sysadmin tools", "vendor": "Microsoft",
+      "desc": "Tabbed terminal (msixbundle, install with Add-AppxPackage).",
+      "signer": "Microsoft Corporation", "winget": "Microsoft.WindowsTerminal",
+      "sources": [
+        { "type": "github", "repo": "microsoft/terminal", "asset": "^Microsoft\\.WindowsTerminal_[\\d.]+_8wekyb3d8bbwe\\.msixbundle$" }
+      ] },
+    { "id": "winget",      "name": "winget (App Installer)",        "category": "Sysadmin tools", "vendor": "Microsoft",
+      "desc": "Windows Package Manager for machines that are missing it (msixbundle).",
+      "signer": "Microsoft Corporation", "winget": "",
+      "sources": [
+        { "type": "github", "repo": "microsoft/winget-cli", "asset": "^Microsoft\\.DesktopAppInstaller_8wekyb3d8bbwe\\.msixbundle$" }
+      ] },
+    { "id": "git",         "name": "Git for Windows",               "category": "Sysadmin tools", "vendor": "Git for Windows",
+      "desc": "Git plus Git Bash (64-bit).",
+      "signer": "Johannes Schindelin", "winget": "Git.Git",
+      "sources": [
+        { "type": "github", "repo": "git-for-windows/git", "asset": "^Git-[\\d.]+-64-bit\\.exe$" }
+      ] },
+    { "id": "vscode",      "name": "Visual Studio Code",            "category": "Sysadmin tools", "vendor": "Microsoft",
+      "desc": "Code editor, user installer (x64).",
+      "signer": "Microsoft Corporation", "winget": "Microsoft.VisualStudioCode",
+      "sources": [
+        { "type": "direct", "url": "https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user", "file": "VSCodeUserSetup-x64.exe" }
+      ] },
+    { "id": "rufus",       "name": "Rufus",                         "category": "Sysadmin tools", "vendor": "Akeo Consulting",
+      "desc": "Create bootable USB drives from ISO images.",
+      "signer": "Akeo", "winget": "Rufus.Rufus",
+      "sources": [
+        { "type": "github", "repo": "pbatard/rufus", "asset": "^rufus-[\\d.]+\\.exe$" }
+      ] },
+    { "id": "ventoy",      "name": "Ventoy",                        "category": "Sysadmin tools", "vendor": "Ventoy",
+      "desc": "Multi-ISO bootable USB (zip).",
+      "signer": "", "winget": "",
+      "sources": [
+        { "type": "github", "repo": "ventoy/Ventoy", "asset": "^ventoy-[\\d.]+-windows\\.zip$" }
+      ] },
+    { "id": "speedtest",   "name": "Speedtest CLI (Ookla)",         "category": "Sysadmin tools", "vendor": "Ookla",
+      "desc": "Command line internet speed test (zip).",
+      "signer": "", "winget": "Ookla.Speedtest.CLI",
+      "sources": [
+        { "type": "direct", "url": "https://install.speedtest.net/app/cli/ookla-speedtest-1.2.0-win64.zip", "file": "ookla-speedtest-win64.zip" }
+      ] },
+
+    { "id": "vcredist-x64","name": "Visual C++ 2015-2022 (x64)",    "category": "Runtimes", "vendor": "Microsoft",
+      "desc": "Fixes missing MSVCP140 / VCRUNTIME140 DLL errors.",
+      "signer": "Microsoft Corporation", "winget": "Microsoft.VCRedist.2015+.x64",
+      "sources": [
+        { "type": "direct", "url": "https://aka.ms/vs/17/release/vc_redist.x64.exe", "file": "vc_redist.x64.exe" }
+      ] },
+    { "id": "vcredist-x86","name": "Visual C++ 2015-2022 (x86)",    "category": "Runtimes", "vendor": "Microsoft",
+      "desc": "32-bit runtime, needed by many older apps and games.",
+      "signer": "Microsoft Corporation", "winget": "Microsoft.VCRedist.2015+.x86",
+      "sources": [
+        { "type": "direct", "url": "https://aka.ms/vs/17/release/vc_redist.x86.exe", "file": "vc_redist.x86.exe" }
+      ] },
+    { "id": "directx",     "name": "DirectX End-User Runtime",      "category": "Runtimes", "vendor": "Microsoft",
+      "desc": "Legacy d3dx9/d3dx11/xinput DLLs that games still need.",
+      "signer": "Microsoft Corporation", "winget": "Microsoft.DirectX",
+      "sources": [
+        { "type": "direct", "url": "https://download.microsoft.com/download/1/7/1/1718CCC4-6315-4D8E-9543-8E28A4E18C4C/dxwebsetup.exe", "file": "dxwebsetup.exe" }
+      ] },
+    { "id": "dotnet8",     "name": ".NET 8 Desktop Runtime (x64)",  "category": "Runtimes", "vendor": "Microsoft",
+      "desc": "Required by many modern Windows desktop apps.",
+      "signer": "Microsoft Corporation", "winget": "Microsoft.DotNet.DesktopRuntime.8",
+      "sources": [
+        { "type": "direct", "url": "https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe", "file": "windowsdesktop-runtime-8-win-x64.exe" }
+      ] },
+    { "id": "temurin",     "name": "Java (Eclipse Temurin 21 JRE)", "category": "Runtimes", "vendor": "Eclipse Adoptium",
+      "desc": "Open-source Java runtime, LTS, x64 MSI.",
+      "signer": "", "winget": "EclipseAdoptium.Temurin.21.JRE",
+      "sources": [
+        { "type": "direct", "url": "https://api.adoptium.net/v3/installer/latest/21/ga/windows/x64/jre/hotspot/normal/eclipse?project=jdk", "file": "temurin-21-jre-x64.msi" }
+      ] },
+
+    { "id": "vlc",         "name": "VLC media player",              "category": "Media and communication", "vendor": "VideoLAN",
+      "desc": "Plays almost any audio or video format.",
+      "signer": "VideoLAN", "winget": "VideoLAN.VLC",
+      "sources": [
+        { "type": "scrape", "page": "https://get.videolan.org/vlc/last/win64/", "pattern": "href=\"(vlc-[\\d.]+-win64\\.exe)\"" }
+      ] },
+    { "id": "sumatra",     "name": "SumatraPDF",                    "category": "Media and communication", "vendor": "Krzysztof Kowalczyk",
+      "desc": "Small, fast PDF/ePub reader.",
+      "signer": "", "winget": "SumatraPDF.SumatraPDF",
+      "sources": [
+        { "type": "scrape", "page": "https://www.sumatrapdfreader.org/download-free-pdf-viewer", "pattern": "href=\"(/dl/rel/[\\d.]+/SumatraPDF-[\\d.]+-64-install\\.exe)\"" }
+      ] },
+    { "id": "zoom",        "name": "Zoom Workplace",                "category": "Media and communication", "vendor": "Zoom",
+      "desc": "Full x64 installer.",
+      "signer": "Zoom", "winget": "Zoom.Zoom",
+      "sources": [
+        { "type": "direct", "url": "https://zoom.us/client/latest/ZoomInstallerFull.exe?archType=x64", "file": "ZoomInstallerFull.exe" }
+      ] },
+    { "id": "discord",     "name": "Discord",                       "category": "Media and communication", "vendor": "Discord",
+      "desc": "Stable channel, x64.",
+      "signer": "Discord", "winget": "Discord.Discord",
+      "sources": [
+        { "type": "direct", "url": "https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64", "file": "DiscordSetup.exe" }
+      ] },
+    { "id": "steam",       "name": "Steam",                         "category": "Media and communication", "vendor": "Valve",
+      "desc": "Game client installer.",
+      "signer": "Valve", "winget": "Valve.Steam",
+      "sources": [
+        { "type": "direct", "url": "https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe", "file": "SteamSetup.exe" }
+      ] },
+    { "id": "keepassxc",   "name": "KeePassXC",                     "category": "Media and communication", "vendor": "KeePassXC Team",
+      "desc": "Offline password manager (x64 MSI).",
+      "signer": "", "winget": "KeePassXCTeam.KeePassXC",
+      "sources": [
+        { "type": "github", "repo": "keepassxreboot/keepassxc", "asset": "^KeePassXC-[\\d.]+-Win64\\.msi$" }
+      ] }
+  ]
+}
