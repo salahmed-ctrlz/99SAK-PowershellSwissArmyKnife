@@ -396,8 +396,10 @@ function Invoke-NetworkResetWorkflow {
     # Step 9: Connectivity test
     Show-WorkflowStep 9 $total 'Testing connectivity'
     Start-Sleep -Seconds 2
-    $ping8   = Test-Connection -ComputerName '8.8.8.8'    -Count 2 -Quiet -ErrorAction SilentlyContinue
-    $pingDNS = Test-Connection -ComputerName 'www.google.com' -Count 2 -Quiet -ErrorAction SilentlyContinue
+    $probeIp   = '8.8.8.8'
+    $probeName = 'www.google.com'
+    $ping8   = Test-Connection -ComputerName $probeIp   -Count 2 -Quiet -ErrorAction SilentlyContinue
+    $pingDNS = Test-Connection -ComputerName $probeName -Count 2 -Quiet -ErrorAction SilentlyContinue
 
     if ($ping8) {
         Write-StatusLine 'IP connectivity: OK (reached 8.8.8.8)' 'OK'

@@ -2454,8 +2454,8 @@ if ($SelfTest -or $Verb -eq 'selftest') {
     exit (Invoke-SelfTest)
 }
 
-if ($Verb -in @('list', 'help', '-h', '--help', '/?')) {
-    if ($Verb -eq 'list') { exit (Invoke-Cli -Verb 'list') }
+if ($Verb -in @('list', 'status', 'help', '-h', '--help', '/?')) {
+    if ($Verb -in @('list', 'status')) { exit (Invoke-Cli -Verb $Verb) }
     Write-Host 'Usage: 99SAK.bat [list | flow <id> | run <A7,G3> | report | download <id> | status | selftest]'
     exit 0
 }
