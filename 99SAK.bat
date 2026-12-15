@@ -1,24 +1,32 @@
 @echo off
-title 99SAK v2.0 - PowerShell Swiss Army Knife
-mode con: cols=120 lines=40
+setlocal
+title 99SAK v3 - Swiss Army Knife for IT
+if "%~1"=="" mode con: cols=120 lines=45
 
-:: Elevation check via fltMC (reliable across all Windows 10/11 SKUs and domain configs)
+:: Elevation check via fltMC (reliable on all Windows 10/11 SKUs and domain machines)
 fltMC.exe >nul 2>&1
 if %errorlevel% neq 0 (
     echo.
-    echo   Requesting Administrator privileges...
-    PowerShell -Command "Start-Process -FilePath '%~f0' -Verb RunAs" 2>nul
-    if %errorlevel% neq 0 (
-        echo   Auto-elevation failed. Please right-click this file and select "Run as administrator".
+    echo   Requesting Administrator rights...
+    if "%~1"=="" (
+        PowerShell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs" 2>nul
+    ) else (
+        PowerShell -NoProfile -Command "Start-Process -FilePath '%~f0' -ArgumentList '%*' -Verb RunAs" 2>nul
+    )
+    if errorlevel 1 (
+        echo   Elevation was declined. Right-click 99SAK.bat and choose "Run as administrator".
         pause
     )
     exit /b
 )
 
-:: Launch main script
-PowerShell -NoProfile -ExecutionPolicy Bypass -File "%~dp099SAK.ps1"
+:: Prefer Windows PowerShell 5.1 (always present); the script also runs on pwsh 7
+PowerShell -NoProfile -ExecutionPolicy Bypass -File "%~dp099SAK.ps1" %*
+set "RC=%errorlevel%"
 
-:: Keep window open on exit so errors are visible
-echo.
-echo   Session ended. Press any key to close.
-pause >nul
+if "%~1"=="" (
+    echo.
+    echo   Session ended. Press any key to close.
+    pause >nul
+)
+exit /b %RC%
