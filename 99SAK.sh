@@ -10,6 +10,7 @@
 #    ./99SAK.sh                      interactive menu (asks for root via sudo)
 #    ./99SAK.sh flow dns             run a fix flow in its own terminal window
 #    ./99SAK.sh run A7,G3            run commands by code, then exit
+#    ./99SAK.sh run G6,G7 --save     same, and save each command's output to a file
 #    ./99SAK.sh report               write the HTML system report
 #    ./99SAK.sh download brave       install one program by id
 #    ./99SAK.sh status               exit 0 when online, 1 when offline
@@ -31,6 +32,7 @@ ERRORS=0
 INVALID_STREAK=0
 TASKS=0
 LAST_CODE=""
+LAST_INDEX=""
 declare -a HISTORY=()
 declare -a ACHIEVEMENTS=()
 declare -A VISITED=()
@@ -400,13 +402,52 @@ find_code() {
     return 1
 }
 
+LAST_OUTPUT="/tmp/.99sak-output-$$"
+LAST_STARTED=""
+
+run_captured() {
+    # Runs registry entry $1 in the current shell (so counters persist) while
+    # tee-ing everything it prints to $LAST_OUTPUT for "save output".
+    local i=$1 rc
+    LAST_STARTED=$(date '+%F %T')
+    exec 4>&1 5>&2
+    exec > >(tee "$LAST_OUTPUT") 2>&1
+    eval "${R_FN[$i]}"; rc=$?
+    exec 1>&4 2>&5 4>&- 5>&-
+    sleep 0.1
+    return $rc
+}
+
+save_output() {
+    # save_output [dest] -> prints saved path
+    local i=$1 dest=${2:-} slug
+    [ -s "$LAST_OUTPUT" ] || { status WARN "No command output to save yet."; return 1; }
+    if [ -z "$dest" ]; then
+        slug=$(echo "${R_DESC[$i]}" | tr -cs 'A-Za-z0-9' '_' | sed 's/^_//; s/_$//' | cut -c1-40)
+        dest="$(out_dir)/${R_CAT[$i]}${R_NUM[$i]}_${slug}_$(date +%Y%m%d_%H%M%S).txt"
+    fi
+    {
+        echo "99SAK command output"
+        echo "Command:  ${R_CAT[$i]}${R_NUM[$i]}  ${R_DESC[$i]}"
+        echo "Category: ${CAT_NAME[${R_CAT[$i]}]}"
+        echo "Run at:   $LAST_STARTED"
+        echo "Host:     $(hostname)   User: $(real_user)   99SAK v$VERSION (Linux)"
+        printf '%78s\n' '' | tr ' ' '-'
+        # strip colors, keep only the final state of carriage-return redraws
+        sed -e 's/\x1b\[[0-9;?]*[A-Za-z]//g' -e 's/.*\r//' "$LAST_OUTPUT"
+    } > "$dest"
+    [ -n "${SUDO_USER:-}" ] && chown "$SUDO_USER" "$dest" 2>/dev/null
+    log ACTION "Saved output of ${R_CAT[$i]}${R_NUM[$i]} to $dest"
+    echo "$dest"
+}
+
 run_index() {
     local i=$1
     LAST_CODE="${R_CAT[$i]}${R_NUM[$i]}"
+    LAST_INDEX=$i
     mini_header "Main  >  ${CAT_NAME[${R_CAT[$i]}]}  >  $LAST_CODE  ${R_DESC[$i]}"
     echo
-    # shellcheck disable=SC2086
-    eval "${R_FN[$i]}" || track_err "$LAST_CODE ${R_DESC[$i]} returned non-zero"
+    run_captured "$i" || track_err "$LAST_CODE ${R_DESC[$i]} returned non-zero"
     TASKS=$((TASKS + 1)); INVALID_STREAK=0
     [ $((TASKS % 3)) -eq 0 ] && random_quote
     VISITED[${R_CAT[$i]}]=1
@@ -414,10 +455,15 @@ run_index() {
 }
 
 after_cmd() {
-    echo
-    hints "Enter continue" "R run-again" "B back-to-main"
-    ask ""
-    AFTER="${REPLY^^}"
+    local f
+    while true; do
+        echo
+        hints "Enter continue" "S save-output-to-file" "R run-again" "B back-to-main"
+        ask ""
+        AFTER="${REPLY^^}"
+        [ "$AFTER" = S ] || return 0
+        if f=$(save_output "$LAST_INDEX"); then status OK "Output saved: $f"; fi
+    done
 }
 
 # =============================================================================
@@ -1838,6 +1884,7 @@ show_help() {
     kv "/  or  /dns" "Search all commands, flows and software"
     kv "any word" "Typing a word that is not a menu key searches for it"
     kv "R" "Repeat the last command"
+    kv "S (after a command)" "Save that command's full output to a .txt file"
     kv "H / L" "Session history / today's log"
     kv "B  or  Enter" "Back"
     kv "Q" "Quit with session summary"
@@ -1845,6 +1892,7 @@ show_help() {
     section "Command line"
     kv "./99SAK.sh flow dns" "Run a fix flow in its own window"
     kv "./99SAK.sh run A7,G3" "Run commands by code, then exit"
+    kv "./99SAK.sh run G6 --save" "Same, and save each output to a .txt file"
     kv "./99SAK.sh report" "Write the HTML system report"
     kv "./99SAK.sh download brave" "Install one program by id"
     kv "./99SAK.sh status" "Exit 0 when online"
@@ -1956,6 +2004,7 @@ ensure_root() {
 }
 
 trap 'echo; printf "  %sExiting.%s\n" "$C_DIM" "$C_RESET"; tput cnorm 2>/dev/null; exit 130' INT
+trap 'rm -f "$LAST_OUTPUT"' EXIT
 
 register_all
 
@@ -1976,9 +2025,13 @@ case "${1:-}" in
         flow_launch "$2" ;;
     __flowrun) flow_run_here "$2"; exit $? ;;
     run)
-        rc=0
+        rc=0; save=0
+        case " $* " in *" --save "*|*" -save "*|*" -Save "*) save=1 ;; esac
         for code in ${2//,/ }; do
-            if idx=$(find_code "$code"); then printf '%s== %s  %s%s\n' "$C_CYAN" "$code" "${R_DESC[$idx]}" "$C_RESET"; eval "${R_FN[$idx]}" || rc=1
+            if idx=$(find_code "$code"); then
+                printf '%s== %s  %s%s\n' "$C_CYAN" "$code" "${R_DESC[$idx]}" "$C_RESET"
+                run_captured "$idx" || rc=1
+                if [ $save -eq 1 ] && f=$(save_output "$idx"); then echo "  Output saved: $f"; fi
             else echo "  Unknown command code: $code"; rc=2; fi
         done
         exit $rc ;;
