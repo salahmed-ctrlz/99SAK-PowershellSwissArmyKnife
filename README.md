@@ -207,7 +207,6 @@ The header probes connectivity on every screen (cached for 30 seconds) and shows
     bad_ports.json        Risky ports reference
     debloat_list.json     Bloatware, telemetry services, registry tweaks
   docs/                   Command, flow and software references
-  legacy/v1/              The original v1 script, kept for reference
 ```
 
 ## Development

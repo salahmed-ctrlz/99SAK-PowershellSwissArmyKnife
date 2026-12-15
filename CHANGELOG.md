@@ -22,7 +22,7 @@
 - Reports go to `Desktop\99SAK-Reports` instead of loose files on the Desktop.
 - The desktop shortcut is no longer created automatically; it is opt-in (`D3`).
 - New SMB shares grant Everyone read (or change) access instead of full control.
-- The v1 script moved to `legacy/v1`.
+- The v1 script was removed from the tree (it remains in git history).
 
 ### Fixed
 - Elevation relaunched the Safety module instead of the main script.
