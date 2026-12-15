@@ -1,243 +1,240 @@
-# 99SAK — PowerShell Swiss Army Knife
+# 99SAK - Swiss Army Knife for IT
 
-A portable, admin-elevated Windows toolkit for IT professionals, help desk engineers, and network administrators. Zero dependencies. No installation. Works on any Windows 10/11 machine.
+[![CI](https://github.com/salahmed-ctrlz/99SAK-PowershellSwissArmyKnife/actions/workflows/ci.yml/badge.svg)](https://github.com/salahmed-ctrlz/99SAK-PowershellSwissArmyKnife/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
+![Linux](https://img.shields.io/badge/Linux-bash%204%2B-333333)
 
----
+A portable, single-folder toolkit for IT technicians, help desk and system administrators. Run it with one click, approve the admin prompt, and get more than 200 tested commands for diagnosing, repairing and hardening a machine. It works with nothing installed and keeps working when the machine has no internet.
 
-## Quick Start
+There are two editions with the same layout and features:
 
-1. Double-click `99SAK.bat`
-2. Approve the UAC elevation prompt
-3. Use the on-screen menu
+- **Windows**: `99SAK.bat` + PowerShell 5.1 (built into every Windows 10 and 11) or PowerShell 7.
+- **Linux**: `99SAK.sh`, a single bash file for Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE and Alpine.
 
-That is it. No PowerShell execution policy changes required for normal use — the launcher handles it.
-
-**Alternative (direct):**
-```powershell
-PowerShell -NoProfile -ExecutionPolicy Bypass -File .\99SAK.ps1
-```
-
-**Self-test (CI / smoke test — no system changes):**
-```powershell
-PowerShell -NoProfile -ExecutionPolicy Bypass -File .\99SAK.ps1 -SelfTest
-```
-Returns exit code `0` on pass, `1` on fail. Safe to run without elevation.
+Developed by **Salah Eddine Medkour** - [salaheddinemedkour.me](https://salaheddinemedkour.me)
 
 ---
+
+## Contents
+
+- [Highlights](#highlights)
+- [Quick start](#quick-start)
+- [Navigation](#navigation)
+- [Categories](#categories)
+- [Fix flows](#fix-flows)
+- [Software downloads](#software-downloads)
+- [Diagnostics and online detection](#diagnostics-and-online-detection)
+- [Command line](#command-line)
+- [Safety](#safety)
+- [Logs and reports](#logs-and-reports)
+- [Requirements](#requirements)
+- [Project structure](#project-structure)
+- [Development](#development)
+- [Troubleshooting](#troubleshooting)
+- [License](#license)
+
+## Highlights
+
+- **One click, admin by default.** The launcher asks for elevation and passes any arguments through.
+- **Live status bar.** Every screen shows admin state, ONLINE/LIMITED/OFFLINE with latency, and CPU, RAM and disk usage.
+- **Fast navigation.** Open a category with one letter, run any command from anywhere with its code (`A7`), search by typing a word, repeat the last command with `R`.
+- **Fix flows.** 14 one-click repair batches (network, DNS, slow PC, DirectX and gaming, Windows Update, printer, audio and more) that run in their own window with per-step results.
+- **Software without a browser.** 40 popular programs (Chrome, Firefox, Brave, Malwarebytes, AnyDesk, Sysinternals, 7-Zip, VLC and more) downloaded from official vendor sources, then hash- and signature-checked.
+- **Diagnostics.** Live dashboard, hardware inventory with serial number, SMART and SSD wear, battery wear, crash and BSOD history, boot times, a health score and a full HTML system report.
+- **Safe by design.** Changes need typed confirmation, risky ones create a restore point first, and everything is logged.
+- **Scriptable.** `99SAK.bat flow dns`, `99SAK.bat run A7,G3`, `99SAK.bat report` for use in RMM tools, deployment scripts and runbooks.
+
+## Quick start
+
+### Windows
+
+1. Download or clone this repository and keep the folder together.
+2. Double-click `99SAK.bat`.
+3. Approve the User Account Control prompt.
+
+No installation, no execution policy change. The launcher runs the script with `-ExecutionPolicy Bypass` for that session only.
+
+### Linux
+
+```bash
+git clone https://github.com/salahmed-ctrlz/99SAK-PowershellSwissArmyKnife.git
+cd 99SAK-PowershellSwissArmyKnife
+./99SAK.sh
+```
+
+The script re-launches itself with `sudo` (or `pkexec`) when it is not already running as root.
 
 ## Navigation
 
 | Input | Action |
 |---|---|
-| Letter key | Enter a category (A–F, W, L, H) |
-| Number | Run a command within a category |
-| `B` | Go back to the main menu |
-| `/` | Search commands across all categories |
-| `Q` | Quit (shows session summary) |
-| `Ctrl+B` | Exit immediately from anywhere (Boss Key) |
+| `A` to `G`, `K`, `S`, `W` | Open a category |
+| `A7` or `a 7` | Run command 7 of category A directly, from any menu |
+| `/` or `/dns` | Search every command, flow and program |
+| Any word | A word that is not a menu key is treated as a search |
+| `R` | Repeat the last command |
+| `H` | Command history for this session |
+| `L` | Logs and reports |
+| `?` or `F1` | Help screen |
+| `B` or `Esc` | Back |
+| `Q` | Quit and show the session summary |
+| `Ctrl+B` (Windows) / `Ctrl+C` (Linux) | Exit immediately from anywhere |
 
----
+After a command finishes, press Enter to stay in the category, `R` to run it again or `B` to go back to the main menu.
 
 ## Categories
 
-### A — Networking (30 tools)
+| Key | Category | Windows | Linux | Examples |
+|---|---|---|---|---|
+| A | Networking | 42 | 36 | DNS presets and reset to DHCP, ping monitor with jitter, speed test, MTU discovery, port test, proxy reset, Wi-Fi report |
+| B | System Maintenance | 38 | 28 | cleanup, SFC and DISM, services, gpupdate and gpresult, largest files, reboot into BIOS or WinRE |
+| C | Security and Privacy | 33 | 20 | scored audit, local admins, failed logons, Defender exclusions, third-party scheduled tasks, SMBv1, RDP |
+| D | Utilities | 23 | 15 | admin console launcher, users, password generator, file hash and signature, registry backup |
+| E | Shares, Drives, Time | 9 | 9 | SMB shares, mapped drives, time sync, backups |
+| F | Debloat and Tweaks | 13 | 9 | bloatware removal, telemetry, startup review, visual performance |
+| G | Diagnostics and Stats | 16 | 13 | live dashboard, connectivity check, health score, hardware, SMART, battery, crash history, HTML report |
+| K | Fix Flows | 14 | 13 | one-click repair batches in a separate window |
+| S | Software Downloads | 40 | 38 | browsers, security scanners, remote support, sysadmin tools, runtimes |
+| W | Safety Workflows | 5 | 3 | guided health check, repair, network reset, malware triage, backup |
 
-| Group | What it covers |
+Full list with every command code: [docs/COMMANDS.md](docs/COMMANDS.md).
+
+## Fix flows
+
+A fix flow is a batch of related repair commands for one common problem. Each one shows its steps before it runs, then opens a separate window that runs the steps, prints the output and time of each, logs everything and finishes with a pass/fail summary.
+
+| ID | Fixes |
 |---|---|
-| Adapters | List, enable, disable, restart network adapters |
-| IP & DNS | ipconfig, DHCP release/renew, DNS flush, set DNS (Google/Cloudflare/OpenDNS/custom), DNS latency benchmark |
-| Connections | Active TCP connections, listening ports with process names |
-| Ports | Common port scan, flag listening ports against bad-port database, TCP/IP reset, Winsock reset |
-| Routing | ARP table, routing table, add/remove static routes |
-| Diagnostics | Ping, traceroute, LAN device scanner (/24 subnet), DNS/nslookup lookup |
-| Wi-Fi | Saved profiles, saved passwords, signal strength |
-| Export | Full network info (ipconfig + routes + ARP) to .txt |
+| `network` | No internet, APIPA address, broken stack after VPN or malware removal (Winsock, TCP/IP, proxy, DHCP, adapters) |
+| `dns` | Sites not loading while IPs work, stale records, hosts file overrides |
+| `slow` | Sluggish machine and low disk space (temp, caches, Delivery Optimization, WinSxS, TRIM) |
+| `directx` | Games crashing, missing d3dx9/xinput/MSVCP DLLs, shader stutter, old GPU driver |
+| `update` | Windows Update stuck or failing (services, SoftwareDistribution, catroot2, BITS) |
+| `printer` | Jobs stuck in the queue, spooler crashing |
+| `audio` | No sound, missing output device |
+| `store` | Microsoft Store or built-in apps not opening or not installing |
+| `explorer` | Frozen taskbar, Start menu not opening, broken icons |
+| `time` | Clock drift, certificate errors, domain logon failures from time skew |
+| `search` | Windows Search returning nothing |
+| `disk` | Disk errors and suspected failing drives (online scan, no reboot) |
+| `integrity` | Corrupted system files (DISM + SFC) |
+| `bluetooth` | Bluetooth missing or devices not pairing |
 
-### B — System Maintenance (29 tools)
+The Linux edition has the same idea, adapted to Linux (`network`, `dns`, `slow`, `graphics`, `packages`, `printer`, `audio`, `bluetooth`, `time`, `disk`, `integrity`, `desktop`, `search`). Every step of every flow is listed in [docs/FLOWS.md](docs/FLOWS.md).
 
-| Group | What it covers |
-|---|---|
-| Information | System info, disk usage, temp folder sizes, uptime/RAM |
-| Cleanup | User temp, system temp, Recycle Bin, Windows Update cache, thumbnail cache, all-at-once cache clear |
-| Repair | chkdsk, SFC /scannow, DISM RestoreHealth, memory diagnostic scheduler |
-| Services | List running services, start/stop/restart by name |
-| Startup & Updates | Registry startup app list, scheduled tasks, Windows Update control |
-| Power & Storage | Power plan manager, drive defrag, battery report, energy report |
-| System Control | Create restore point, export system info, reboot, shutdown |
+## Software downloads
 
-### C — Security & Privacy (27 tools)
+Built for the machine that has no working browser. Pick one program or several (`1,5,9`) and 99SAK downloads them from official sources only:
 
-| Group | What it covers |
-|---|---|
-| Firewall | Enable/disable all profiles, view active rules, reset to default policy |
-| Hosts File | Block/unblock hosts, view current entries |
-| Defender | Status, quick scan, full scan, signature update |
-| Users & Accounts | List local users, lock workstation, UAC level info, password policy |
-| Privacy | Disable DiagTrack telemetry, clear recent files, clear clipboard |
-| Monitoring & Audit | Listening ports with process, top processes, unsigned process check, scored security audit report |
-| Remote Access | RDP status, enable/disable RDP, change RDP port, BitLocker status, activation status |
+- vendor download URLs (Google, Mozilla, Malwarebytes, Microsoft, TeamViewer, AnyDesk and others),
+- the vendor's own GitHub releases, resolved to the latest stable version (Brave, 7-Zip, Notepad++, PowerShell, Git, Rufus and others),
+- the vendor's own download page, with the newest version picked automatically (VLC, Wireshark, Everything).
 
-### D — Utilities (18 tools)
+Every file is hashed (SHA256) and its Authenticode signature is checked against the expected publisher before you are offered to run it. On Windows, winget can be used instead when available. On Linux the distribution's repositories are used first, then the vendor's .deb/.rpm, GitHub release, install script or Flathub.
 
-| Group | What it covers |
-|---|---|
-| Capture & Media | Screenshot (Desktop), eject CD, mount/dismount ISO |
-| Programs & Processes | Installed program list, top processes, kill process, restart Explorer |
-| Users | Create local admin, remove user, change password |
-| System Tools | Set timezone, event log viewer (with export), full system info export, disable PnP device |
-| Registry | Open editor, backup to .reg file, import .reg file |
+The full catalog, sources and expected signers are in [docs/SOFTWARE.md](docs/SOFTWARE.md).
 
-### E — Misc (9 tools)
+## Diagnostics and online detection
 
-SMB shares (list/create/remove), map/unmap network drives, time sync (w32tm), export ARP cache, hibernate toggle, full 99SAK backup to .zip.
+The header probes connectivity on every screen (cached for 30 seconds) and shows one of:
 
-### F — Debloat & Cleanup (13 tools)
+- **ONLINE 23ms**: the internet is reachable by IP and DNS works,
+- **LIMITED**: the internet is reachable but DNS fails, or a captive portal intercepts traffic,
+- **OFFLINE**: no adapter, no route, or no internet path.
 
-| Group | What it covers |
-|---|---|
-| Preinstalled Apps | List all with install status, remove Xbox components, game apps, productivity bloat, Cortana, media apps, OneDrive |
-| Services & Telemetry | View and disable telemetry services (DiagTrack, SysMain, WSearch, Xbox services, etc.) |
-| Startup & Performance | Startup app viewer and exporter, set Windows to Performance visual mode, restore defaults |
-| Registry Tweaks | Disable Bing in Start menu, disable Activity History, disable Edge PDF takeover — each individually or all at once |
+`G2` runs the full connectivity check step by step (adapter, APIPA, gateway, internet by IP, DNS, captive portal, proxy) and suggests the matching fix flow. Other diagnostics include the live dashboard (`G1`), health score (`G3`), hardware inventory with serial number and TPM/Secure Boot (`G6`), storage health with SMART, temperature and wear (`G7`), battery wear (`G8`), crash and BSOD history (`G11`), boot performance (`G12`) and the full HTML report (`G16`), which also works in a light or dark theme in any browser.
 
-> All debloat operations auto-create a System Restore Point before making any changes.
+## Command line
 
-### W — Safety Workflows
-
-Guided multi-step operations with automatic restore points, step-by-step progress output, and exportable reports.
-
-| Workflow | Description | Risk |
+| Windows | Linux | Does |
 |---|---|---|
-| W1 — Health Check | Full read-only system diagnosis | None |
-| W2 — System Repair | SFC + DISM + verify, with reboot advisory | Low |
-| W3 — Network Reset | Winsock, TCP/IP, DNS flush, connectivity test | Moderate |
-| W4 — Malware Triage | Ports, hosts, unsigned processes, Defender scan | Low |
-| W5 — Safety Backup | Registry, network config, firewall rules, hosts, logs | None |
+| `99SAK.bat` | `./99SAK.sh` | Interactive menu |
+| `99SAK.bat flow dns` | `./99SAK.sh flow dns` | Run a fix flow in its own window |
+| `99SAK.bat run A7,G3` | `./99SAK.sh run A7,G3` | Run commands by code, then exit |
+| `99SAK.bat report` | `./99SAK.sh report` | Write the HTML system report |
+| `99SAK.bat download brave` | `./99SAK.sh download brave` | Download (Windows) or install (Linux) one program |
+| `99SAK.bat status` | `./99SAK.sh status` | Exit code 0 when online, 1 when not |
+| `99SAK.bat list` | `./99SAK.sh list` | Print every command code |
+| `99SAK.bat selftest` | `./99SAK.sh selftest` | Non-destructive self test |
 
-> Workflows are in active development and will be available in v2.1.
+## Safety
 
-### L — Logs & Reports
+- Anything that changes the system asks you to type `YES`.
+- DNS changes, TCP/IP and Winsock resets, debloat, registry tweaks, RDP changes and moderate-risk fix flows create a System Restore point first.
+- Downloads are checked by hash and publisher signature before they can run.
+- New SMB shares give Administrators full access and Everyone read access by default, never Everyone full control.
+- Nothing is installed and nothing runs at startup. The desktop shortcut is opt-in (`D3`).
 
-View today's or yesterday's log in-tool, search by keyword, export any date's log to a .txt file on your Desktop, or trigger log archival for entries older than 30 days.
+## Logs and reports
 
----
+- Every action is logged to `Logs\yyyy-MM-dd.log` next to the script, with timestamp, level, session ID, user and host. Logs older than 30 days are archived automatically.
+- Reports, exports and screenshots go to `Desktop\99SAK-Reports` (Linux: `~/99SAK-Reports`).
+- Downloads go to `Downloads\99SAK`.
+- `Q` shows a session summary: duration, action count, errors and the log path.
 
-## File Structure
+## Requirements
+
+| | Windows | Linux |
+|---|---|---|
+| OS | Windows 10 1809+ or Windows 11 | Any systemd distribution; most commands also work without systemd |
+| Shell | Windows PowerShell 5.1 or PowerShell 7 | bash 4 or newer |
+| Rights | Administrator (requested automatically) | root via sudo or pkexec (requested automatically) |
+| Dependencies | None | coreutils, iproute2; optional tools are detected and used when present |
+
+## Project structure
 
 ```
-99SAK\
-├── 99SAK.bat               Launch here — double-click, auto-elevates to Administrator
-├── 99SAK.ps1               Main script, all menus and commands
-├── modules\
-│   ├── UI.psm1             Console rendering, input handling, status output
-│   ├── Logging.psm1        Log engine, log viewer, session summary
-│   ├── Safety.psm1         Admin elevation, restore points, pre-flight checks
-│   └── Workflows.psm1      Guided multi-step workflows (v2.1)
-├── data\
-│   ├── bad_ports.json      39 known risky ports with risk descriptions
-│   └── debloat_list.json   Curated bloatware apps, telemetry services, registry tweaks
-├── Logs\
-│   ├── yyyy-MM-dd.log      Daily log (auto-created on first run)
-│   └── Archive\            Logs older than 30 days are moved here automatically
-└── README.md
+99SAK-PowershellSwissArmyKnife/
+  99SAK.bat               Windows launcher: elevation and argument pass-through
+  99SAK.ps1               Windows entry point: commands, command index, menus, CLI, self test
+  99SAK.sh                Linux edition, single file
+  modules/
+    UI.psm1               Header, status bar, menus, input, Boss Key
+    Logging.psm1          Log engine, rotation, log viewer, session summary
+    Safety.psm1           Elevation, restore points, pre-flight checks, output folder
+    Diagnostics.psm1      Connectivity detection, live stats, hardware, health score, HTML report
+    Flows.psm1            Fix flow catalog and runner generator
+    Downloads.psm1        Software catalog engine: resolve, download, verify
+    Workflows.psm1        Guided safety workflows
+    Fun.psm1              Easter eggs
+  data/
+    downloads.json        Software catalog with official sources
+    bad_ports.json        Risky ports reference
+    debloat_list.json     Bloatware, telemetry services, registry tweaks
+  docs/                   Command, flow and software references
+  legacy/v1/              The original v1 script, kept for reference
 ```
 
----
+## Development
 
-## Logging
-
-Every command run is logged to `Logs\yyyy-MM-dd.log` with:
-- Timestamp
-- Log level (`INFO`, `ACTION`, `WARN`, `ERROR`, `WORKFLOW`)
-- Session ID (unique per launch, printed in the main menu footer)
-- Username and hostname
-
-Log levels are color-coded in the in-tool viewer. Logs can be exported to `.txt` at any time from the `L` menu.
-
-**Session summary** is shown when you press `Q` to quit: total actions, errors, duration, and path to the log file.
-
----
-
-## Safety Features
-
-- **Restore point before risky actions**: DNS changes, TCP/IP reset, Winsock reset, debloat operations, registry tweaks, and more — all auto-create a System Restore Point first.
-- **Confirmation prompts**: any operation that modifies system state requires typing `YES` to proceed.
-- **Boss Key**: `Ctrl+B` exits the tool immediately from any prompt.
-- **Pre-flight checks**: each workflow verifies admin status, disk space, and PowerShell version before proceeding.
-
----
-
-## Compatibility
-
-| Requirement | Minimum |
-|---|---|
-| Windows | Windows 10 (build 1809+) or Windows 11 |
-| PowerShell | 5.1 (built into Windows) or PowerShell 7+ |
-| Privileges | Administrator (auto-requested by launcher) |
-| Dependencies | None — fully native |
-
-The launcher uses `fltMC.exe` for elevation detection, which works reliably on both local accounts and domain-joined machines where `NET SESSION` may be restricted.
-
----
+- **Self test**: `99SAK.bat selftest` (or `pwsh ./99SAK.ps1 selftest`) checks that every command handler resolves, compiles every fix flow and parses it, validates the software catalog and the data files. `./99SAK.sh selftest` does the same for the Linux edition. Neither changes anything on the system.
+- **CI**: GitHub Actions runs the self test on Windows PowerShell 5.1 and PowerShell 7, PSScriptAnalyzer, shellcheck and the bash self test on every push.
+- **Adding a command**: write the function, then add one line to `$script:CommandIndex` in `99SAK.ps1` (or one `reg` line in `99SAK.sh`). Menus, search, direct jump, `list` and the self test pick it up automatically. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Troubleshooting
 
-**"Script is not digitally signed"**
-Use the `.bat` launcher — it passes `-ExecutionPolicy Bypass` for that session only. Alternatively:
-```powershell
-Unblock-File .\99SAK.ps1
-```
+**"Running scripts is disabled on this system"**
+Use `99SAK.bat`. It passes `-ExecutionPolicy Bypass` for that session only. To run the `.ps1` directly: `PowerShell -NoProfile -ExecutionPolicy Bypass -File .\99SAK.ps1`.
 
-**"Access denied" or command fails**
-Make sure you launched via `99SAK.bat`, not by right-clicking the `.ps1` directly. Some commands silently need elevation.
+**Downloaded from the internet and Windows blocks it**
+Right-click the zip, Properties, tick Unblock, then extract. Or run `Get-ChildItem -Recurse | Unblock-File` in the folder.
 
-**Defender / BitLocker commands not available**
-These require Windows editions that include those features (Pro, Enterprise). Home editions may not have BitLocker. Third-party AV may replace Defender cmdlets.
+**A command says a feature is not available**
+Some features only exist on certain editions (BitLocker on Pro and above, `gpedit.msc` not on Home) or are replaced by third-party antivirus (Defender cmdlets). 99SAK reports this instead of failing.
 
 **Module not found warning at startup**
-All module files must remain in the `modules\` subfolder alongside `99SAK.ps1`. The tool logs which module could not be loaded and continues with reduced functionality.
+Keep the `modules` and `data` folders next to `99SAK.ps1`.
 
----
+**Linux: the flow runs in the same terminal**
+A separate window needs tmux or a graphical session. Over SSH and on servers, flows run inline by design.
 
-## Credits
+## Easter eggs
 
-- Developer: Salahuddin — [github.com/salahmed-ctrlz](https://github.com/salahmed-ctrlz)
-- LinkedIn: [Salah Eddine Medkour](https://www.linkedin.com/in/salah-eddine-medkour/)
+There are some. They are harmless.
 
----
+## License
 
-## Changelog
+[MIT](LICENSE). Copyright (c) Salah Eddine Medkour.
 
-### v2.2
-- Desktop shortcut (`99SAK.lnk`) auto-created on first launch — pinnable to taskbar
-- Self-test mode: `.\99SAK.ps1 -SelfTest` — smoke tests modules, data files, log engine, command index without touching the system
-- `.gitignore` added — Logs directory excluded from version control
-- Docs: self-test usage added to README
-
-### v2.1
-- Safety Workflows fully implemented (5 guided workflows)
-- W1: Deep System Health Check — OS, disk SMART, SFC verify, DISM, RAM events, top processes, firewall, disk space
-- W2: Full System Repair — SFC + DISM RestoreHealth + verify, reboot advisory
-- W3: Network Full Reset — Winsock + TCP/IP reset, DNS flush, adapter renew, connectivity test
-- W4: Malware Triage — startup entries, listening ports vs bad-ports, hosts file, unsigned processes, recent installs, Defender scan
-- W5: Safety Backup — restore point, registry, network config, programs list, firewall rules, hosts file — all to Desktop
-- All workflows: auto restore point, step-by-step output, exportable .txt report
-
-### v2.0
-- Modular architecture: UI, Logging, Safety, Workflows modules
-- Upgraded launcher with `fltMC.exe` elevation (reliable on all Windows SKUs and domain machines)
-- 6 categories: added Debloat & Cleanup (F) with 13 tools
-- Total tools: 126 across all categories
-- Improved logging: session IDs, log levels, log viewer, keyword search, export to .txt
-- Session summary on quit: duration, action count, error count, log path
-- In-tool search (`/`) across all commands
-- Boss Key (`Ctrl+B`) on every prompt
-- Section dividers and grouped navigation within each category
-- New networking tools: DNS benchmark, LAN scanner, bad-port checker, Wi-Fi signal
-- New system tools: combined cache cleaner, power plan manager, startup app exporter
-- New security tools: scored security audit, unsigned process checker, full firewall reset
-- Bad ports database expanded from 14 to 39 entries
-- Debloat list: 26 apps, 9 services, 4 registry tweaks
-
-### v1.x
-- Original 99-command single-file script (5 categories, basic logging, Boss Key)
+Developer: **Salah Eddine Medkour** - [salaheddinemedkour.me](https://salaheddinemedkour.me) - [GitHub](https://github.com/salahmed-ctrlz) - [LinkedIn](https://www.linkedin.com/in/salah-eddine-medkour/)
