@@ -9,6 +9,7 @@
         99SAK.bat                     interactive menu
         99SAK.bat flow dns            run a fix flow in its own window
         99SAK.bat run A7,G3           run commands by code, then exit
+        99SAK.bat run G6,G7 -Save     same, and save each command's output to a file
         99SAK.bat report              write the HTML system report
         99SAK.bat download brave      download one program by id
         99SAK.bat status              exit 0 when online, 1 when offline
@@ -24,7 +25,8 @@ param(
     [Parameter(Position = 0)][string]$Verb = '',
     [Parameter(Position = 1)][string]$Target = '',
     [switch]$SelfTest,
-    [switch]$SameWindow
+    [switch]$SameWindow,
+    [switch]$Save
 )
 
 $script:Version = '3.0.0'
@@ -1887,11 +1889,11 @@ $script:CommandIndex = @(
     @{ Cat='B'; Num='9';  Grp='Cleanup';             Desc='Clear Windows Update cache';              Fn={ Sys-ClearWUCache } }
     @{ Cat='B'; Num='10'; Grp='Cleanup';             Desc='Clear thumbnail cache';                   Fn={ Sys-ClearThumbnailCache } }
     @{ Cat='B'; Num='11'; Grp='Cleanup';             Desc='Clear all caches';                        Fn={ Sys-ClearAllCaches } }
-    @{ Cat='B'; Num='12'; Grp='Cleanup';             Desc='Component store cleanup (WinSxS)';        Fn={ Sys-ComponentCleanup } }
+    @{ Cat='B'; Num='12'; Grp='Cleanup';             Desc='Component store cleanup (WinSxS)';        Fn={ Sys-ComponentCleanup }; Live=$true }
     @{ Cat='B'; Num='13'; Grp='Cleanup';             Desc='Disk Cleanup (cleanmgr)';                 Fn={ Sys-DiskCleanup } }
-    @{ Cat='B'; Num='14'; Grp='Repair';              Desc='Check disk (chkdsk)';                     Fn={ Sys-CheckDisk } }
-    @{ Cat='B'; Num='15'; Grp='Repair';              Desc='SFC /scannow';                            Fn={ Sys-RunSFC } }
-    @{ Cat='B'; Num='16'; Grp='Repair';              Desc='DISM RestoreHealth';                      Fn={ Sys-RunDISM } }
+    @{ Cat='B'; Num='14'; Grp='Repair';              Desc='Check disk (chkdsk)';                     Fn={ Sys-CheckDisk }; Live=$true }
+    @{ Cat='B'; Num='15'; Grp='Repair';              Desc='SFC /scannow';                            Fn={ Sys-RunSFC }; Live=$true }
+    @{ Cat='B'; Num='16'; Grp='Repair';              Desc='DISM RestoreHealth';                      Fn={ Sys-RunDISM }; Live=$true }
     @{ Cat='B'; Num='17'; Grp='Repair';              Desc='Schedule memory diagnostic';              Fn={ Sys-ScheduleMemDiag } }
     @{ Cat='B'; Num='18'; Grp='Repair';              Desc='Reliability Monitor';                     Fn={ Sys-Reliability } }
     @{ Cat='B'; Num='19'; Grp='Services';            Desc='List running services';                   Fn={ Sys-ListServices } }
@@ -2027,7 +2029,7 @@ function Add-CatalogCommands {
     $n = 1
     foreach ($it in (Get-DownloadCatalog)) {
         $id = $it.id
-        $script:CommandIndex += @{ Cat='S'; Num=[string]$n; Grp=$it.category; Desc=("Download {0}" -f $it.name); Fn=[scriptblock]::Create("Invoke-DownloadFromIndex '$id'") }
+        $script:CommandIndex += @{ Cat='S'; Num=[string]$n; Grp=$it.category; Desc=("Download {0}" -f $it.name); Fn=[scriptblock]::Create("Invoke-DownloadFromIndex '$id'"); Live=$true }
         $n++
     }
 }
@@ -2083,17 +2085,97 @@ function Invoke-IndexedCommand {
     $script:LastCommand = $Entry
     Show-MiniHeader -Breadcrumbs @('Main', $script:Categories[$Entry.Cat].Name, ("{0}{1}  {2}" -f $Entry.Cat, $Entry.Num, $Entry.Desc))
     Write-Host ''
-    try {
-        & $Entry.Fn
-    } catch {
-        Write-StatusLine ("Command failed: {0}" -f ($_.Exception.Message -replace '\r?\n', ' ')) 'ERROR'
-        Track-Error ("{0}{1} {2}: {3}" -f $Entry.Cat, $Entry.Num, $Entry.Desc, $_.Exception.Message)
-    }
+    Invoke-CapturedCommand -Entry $Entry
     $script:ConsecutiveInvalidCount = 0
     $script:TaskCount++
     if (($script:TaskCount % 3) -eq 0) { Show-RandomQuote }
     Test-Achievements -Actions $script:ActionCount -Category $Entry.Cat
     Reset-HeaderStats
+}
+
+# ---------------------------------------------------------------------------
+# Output capture: while a command runs, a thin Write-Host proxy records every
+# line it prints and pipeline output (tables, native tools such as ipconfig)
+# is rendered to text, so the exact on-screen result can be saved to a file.
+# ---------------------------------------------------------------------------
+
+$global:SAKCapture = $null
+$script:LastOutput = $null
+
+function global:Write-Host {
+    [CmdletBinding()]
+    param(
+        [Parameter(Position = 0, ValueFromPipeline = $true, ValueFromRemainingArguments = $true)][object]$Object,
+        [switch]$NoNewline,
+        [object]$Separator = ' ',
+        [ConsoleColor]$ForegroundColor,
+        [ConsoleColor]$BackgroundColor
+    )
+    process {
+        if ($Object -is [System.Collections.IList] -and $Object.Count -eq 1) { $Object = $Object[0]; $PSBoundParameters['Object'] = $Object }
+        $cap = $global:SAKCapture
+        if ($null -ne $cap -and $cap.Length -lt 4MB) {
+            $text = if ($null -eq $Object) { '' } elseif ($Object -is [System.Collections.IEnumerable] -and $Object -isnot [string]) { ($Object | ForEach-Object { "$_" }) -join "$Separator" } else { "$Object" }
+            [void]$cap.Append($text)
+            if (-not $NoNewline) { [void]$cap.AppendLine() }
+        }
+        Microsoft.PowerShell.Utility\Write-Host @PSBoundParameters
+    }
+}
+
+function Invoke-CapturedCommand {
+    param([Parameter(Mandatory)]$Entry)
+    $global:SAKCapture = New-Object System.Text.StringBuilder
+    $started = Get-Date
+    $width = [Math]::Max(80, (Get-ConsoleWidth))
+    try {
+        if ($Entry.Live) {
+            # Long-running native tools (SFC, DISM, chkdsk, downloads) keep their live
+            # progress and prompts on screen; only 99SAK's own lines are recorded.
+            & $Entry.Fn
+        } else {
+            & $Entry.Fn 2>&1 |
+                ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.ToString() } else { $_ } } |
+                Out-String -Stream -Width $width |
+                ForEach-Object { Write-Host $_ }
+        }
+    } catch {
+        Write-StatusLine ("Command failed: {0}" -f ($_.Exception.Message -replace '\r?\n', ' ')) 'ERROR'
+        Track-Error ("{0}{1} {2}: {3}" -f $Entry.Cat, $Entry.Num, $Entry.Desc, $_.Exception.Message)
+    } finally {
+        $script:LastOutput = [PSCustomObject]@{ Entry = $Entry; Text = $global:SAKCapture.ToString(); Started = $started }
+        $global:SAKCapture = $null
+    }
+}
+
+function Save-CommandOutput {
+    <#
+        Writes the captured output of the last command to the reports folder
+        (or -Destination) with a header. Returns the saved path, or $null.
+    #>
+    param([string]$Destination)
+    $o = $script:LastOutput
+    if (-not $o) { Write-StatusLine 'No command output to save yet.' 'WARN'; return $null }
+    $e = $o.Entry
+    if (-not $Destination) {
+        $slug = ($e.Desc -replace '[^A-Za-z0-9]+', '_').Trim('_')
+        if ($slug.Length -gt 40) { $slug = $slug.Substring(0, 40) }
+        $Destination = Join-Path (Get-OutputFolder) ('{0}{1}_{2}_{3}.txt' -f $e.Cat, $e.Num, $slug, $o.Started.ToString('yyyyMMdd_HHmmss'))
+    }
+    # Progress redraws use carriage returns; keep only the final state of each line
+    $body = ($o.Text -split "\r?\n") | ForEach-Object { ($_ -split "`r")[-1].TrimEnd() }
+    $header = @(
+        '99SAK command output'
+        ('Command:  {0}{1}  {2}' -f $e.Cat, $e.Num, $e.Desc)
+        ('Category: {0}' -f $script:Categories[$e.Cat].Name)
+        ('Run at:   {0}' -f $o.Started.ToString('yyyy-MM-dd HH:mm:ss'))
+        ('Host:     {0}   User: {1}   99SAK v{2}' -f $env:COMPUTERNAME, $env:USERNAME, $script:Version)
+        $(if ($e.Live) { 'Note:     live tool output (progress bars) is shown on screen only; 99SAK status lines are below.' })
+        ('-' * 78)
+    ) | Where-Object { $_ }
+    ($header + $body) | Out-File -FilePath $Destination -Encoding UTF8 -Force
+    Log-Event ("Saved output of {0}{1} to {2}" -f $e.Cat, $e.Num, $Destination) 'ACTION'
+    return $Destination
 }
 
 function Find-CommandByCode {
@@ -2131,11 +2213,18 @@ function Handle-InvalidChoice {
 }
 
 function Wait-AfterCommand {
-    <# Returns 'R' to repeat, 'B' to go back, '' to stay. #>
-    Write-Host ''
-    Write-KeyHints @('Enter continue', 'R run again', 'B back to main')
-    $a = (Read-InputWithBossKey '').ToUpper()
-    return $a
+    <# Returns 'R' to repeat, 'B' to go back, '' to stay. 'S' saves the output and asks again. #>
+    while ($true) {
+        Write-Host ''
+        Write-KeyHints @('Enter continue', 'S save output to file', 'R run again', 'B back to main')
+        $a = (Read-InputWithBossKey '').ToUpper()
+        if ($a -ne 'S') { return $a }
+        $f = Save-CommandOutput
+        if ($f) {
+            Write-StatusLine "Output saved: $f" 'OK'
+            if (Read-YesNo 'Open it now?' $false) { Start-Process notepad.exe -ArgumentList "`"$f`"" }
+        }
+    }
 }
 
 # ===========================================================================
@@ -2184,6 +2273,7 @@ function Show-Help {
         @('/  or  /dns', 'Search all commands, flows and downloads'),
         @('any word', 'Typing a word that is not a menu key searches for it'),
         @('R', 'Repeat the last command'),
+        @('S (after a command)', 'Save that command''s full output to a .txt file'),
         @('H', 'Command history for this session'),
         @('L', 'Logs and reports'),
         @('?  or  F1', 'This help'),
@@ -2197,6 +2287,7 @@ function Show-Help {
         @('99SAK.bat', 'Interactive menu (asks for admin rights)'),
         @('99SAK.bat flow dns', 'Run a fix flow in its own window'),
         @('99SAK.bat run A7,G3', 'Run commands by code, then exit'),
+        @('99SAK.bat run G6 -Save', 'Same, and save each output to a .txt file'),
         @('99SAK.bat report', 'Write the HTML system report and exit'),
         @('99SAK.bat download brave', 'Download one program by id'),
         @('99SAK.bat list', 'Print every command code'),
@@ -2326,7 +2417,7 @@ function Invoke-SelfTest {
     Write-Divider
     $fail = 0
 
-    foreach ($fn in 'Write-Divider', 'Log-Event', 'Is-Admin', 'Get-OutputFolder', 'Get-ConnectivityStatus', 'New-HtmlSystemReport', 'Start-FixFlow', 'Invoke-SoftwareDownload', 'Invoke-EasterEgg', 'Invoke-HealthCheckWorkflow') {
+    foreach ($fn in 'Save-CommandOutput', 'Invoke-CapturedCommand', 'Write-Divider', 'Log-Event', 'Is-Admin', 'Get-OutputFolder', 'Get-ConnectivityStatus', 'New-HtmlSystemReport', 'Start-FixFlow', 'Invoke-SoftwareDownload', 'Invoke-EasterEgg', 'Invoke-HealthCheckWorkflow') {
         if (Get-Command $fn -ErrorAction SilentlyContinue) { Write-StatusLine "Module function: $fn" 'OK' }
         else { Write-StatusLine "Module function MISSING: $fn" 'ERROR'; $fail++ }
     }
@@ -2417,7 +2508,13 @@ function Invoke-Cli {
                 $e = Find-CommandByCode $code
                 if (-not $e) { Write-Host "  Unknown command code: $code" -ForegroundColor Red; $rc = 2; continue }
                 Write-Host ("== {0}{1}  {2}" -f $e.Cat, $e.Num, $e.Desc) -ForegroundColor Cyan
-                try { & $e.Fn } catch { Write-Host $_.Exception.Message -ForegroundColor Red; $rc = 1 }
+                $before = $script:ErrorCount
+                Invoke-CapturedCommand -Entry $e
+                if ($script:ErrorCount -gt $before) { $rc = 1 }
+                if ($Save) {
+                    $f = Save-CommandOutput
+                    if ($f) { Write-Host "  Output saved: $f" -ForegroundColor Green }
+                }
             }
             return $rc
         }
@@ -2456,12 +2553,13 @@ if ($SelfTest -or $Verb -eq 'selftest') {
 
 if ($Verb -in @('list', 'status', 'help', '-h', '--help', '/?')) {
     if ($Verb -in @('list', 'status')) { exit (Invoke-Cli -Verb $Verb) }
-    Write-Host 'Usage: 99SAK.bat [list | flow <id> | run <A7,G3> | report | download <id> | status | selftest]'
+    Write-Host 'Usage: 99SAK.bat [list | flow <id> | run <A7,G3> [-Save] | report | download <id> | status | selftest]'
     exit 0
 }
 
 $argString = @($Verb, $Target) -join ' '
 if ($SameWindow) { $argString += ' -SameWindow' }
+if ($Save) { $argString += ' -Save' }
 Ensure-Admin -ScriptPath $PSCommandPath -ArgumentString $argString.Trim()
 
 if ($Verb) {
