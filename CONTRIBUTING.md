@@ -32,7 +32,8 @@ Modules:
 
 1. Write a function in the matching section of `99SAK.ps1` (for example `Net-Something`).
 2. Add one line to `$script:CommandIndex` with the next free number in its category.
-3. Run `pwsh ./99SAK.ps1 selftest` (or `99SAK.bat selftest`).
+3. If the command runs a long native tool with its own progress bar or prompt (like SFC or chkdsk), add `Live=$true` to its entry so the tool keeps drawing directly to the console. Other commands have their output captured so `S` can save it.
+4. Run `pwsh ./99SAK.ps1 selftest` (or `99SAK.bat selftest`).
 
 For Linux, write a function in `99SAK.sh` and add one `reg` line in `register_all`, then run `./99SAK.sh selftest`.
 

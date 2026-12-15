@@ -43,7 +43,8 @@ Developed by **Salah Eddine Medkour** - [salaheddinemedkour.me](https://salahedd
 - **Software without a browser.** 40 popular programs (Chrome, Firefox, Brave, Malwarebytes, AnyDesk, Sysinternals, 7-Zip, VLC and more) downloaded from official vendor sources, then hash- and signature-checked.
 - **Diagnostics.** Live dashboard, hardware inventory with serial number, SMART and SSD wear, battery wear, crash and BSOD history, boot times, a health score and a full HTML system report.
 - **Safe by design.** Changes need typed confirmation, risky ones create a restore point first, and everything is logged.
-- **Scriptable.** `99SAK.bat flow dns`, `99SAK.bat run A7,G3`, `99SAK.bat report` for use in RMM tools, deployment scripts and runbooks.
+- **Save the evidence.** Press `S` after any diagnostic to save its exact output to a text file for the ticket or the client.
+- **Scriptable.** `99SAK.bat flow dns`, `99SAK.bat run G6,G7 -Save`, `99SAK.bat report` for use in RMM tools, deployment scripts and runbooks.
 
 ## Quick start
 
@@ -74,6 +75,7 @@ The script re-launches itself with `sudo` (or `pkexec`) when it is not already r
 | `/` or `/dns` | Search every command, flow and program |
 | Any word | A word that is not a menu key is treated as a search |
 | `R` | Repeat the last command |
+| `S` (after a command) | Save that command's full output to a .txt file |
 | `H` | Command history for this session |
 | `L` | Logs and reports |
 | `?` or `F1` | Help screen |
@@ -81,7 +83,7 @@ The script re-launches itself with `sudo` (or `pkexec`) when it is not already r
 | `Q` | Quit and show the session summary |
 | `Ctrl+B` (Windows) / `Ctrl+C` (Linux) | Exit immediately from anywhere |
 
-After a command finishes, press Enter to stay in the category, `R` to run it again or `B` to go back to the main menu.
+After a command finishes, press Enter to stay in the category, `S` to save its output to a file, `R` to run it again or `B` to go back to the main menu.
 
 ## Categories
 
@@ -152,6 +154,7 @@ The header probes connectivity on every screen (cached for 30 seconds) and shows
 | `99SAK.bat` | `./99SAK.sh` | Interactive menu |
 | `99SAK.bat flow dns` | `./99SAK.sh flow dns` | Run a fix flow in its own window |
 | `99SAK.bat run A7,G3` | `./99SAK.sh run A7,G3` | Run commands by code, then exit |
+| `99SAK.bat run G6,G7 -Save` | `./99SAK.sh run G6,G7 --save` | Same, and save each command's output to a .txt file |
 | `99SAK.bat report` | `./99SAK.sh report` | Write the HTML system report |
 | `99SAK.bat download brave` | `./99SAK.sh download brave` | Download (Windows) or install (Linux) one program |
 | `99SAK.bat status` | `./99SAK.sh status` | Exit code 0 when online, 1 when not |
@@ -169,7 +172,8 @@ The header probes connectivity on every screen (cached for 30 seconds) and shows
 ## Logs and reports
 
 - Every action is logged to `Logs\yyyy-MM-dd.log` next to the script, with timestamp, level, session ID, user and host. Logs older than 30 days are archived automatically.
-- Reports, exports and screenshots go to `Desktop\99SAK-Reports` (Linux: `~/99SAK-Reports`).
+- **Save any command's output**: press `S` after a command (or add `-Save` / `--save` to `run`). The exact text shown on screen, tables included, is written to a .txt file with a header naming the command, time, host and user, ready to attach to a ticket. For SFC, DISM, chkdsk and downloads the live progress stays on screen and 99SAK's own status lines are saved.
+- Reports, exports, saved outputs and screenshots go to `Desktop\99SAK-Reports` (Linux: `~/99SAK-Reports`).
 - Downloads go to `Downloads\99SAK`.
 - `Q` shows a session summary: duration, action count, errors and the log path.
 

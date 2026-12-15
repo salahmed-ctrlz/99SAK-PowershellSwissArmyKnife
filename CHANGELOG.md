@@ -10,6 +10,7 @@
 - Software Downloads category (S): 40 programs from official vendor sources with SHA256 and Authenticode publisher checks, batch download, winget alternative and a link checker.
 - More than 40 new commands, including speed test, ping monitor with jitter, MTU discovery, TCP port test, proxy view and reset, DNS reset to DHCP, Quad9, gpresult, largest files, reboot into BIOS or WinRE, local administrators, failed logons, Defender exclusions, third-party scheduled tasks, SMBv1 check, admin console launcher, password generator, file hash and signature.
 - Navigation: direct jump with command codes (`A7`) from any menu, typed words fall through to search, `R` repeats, `?`/F1 help, run-again prompt after each command.
+- Save command output: press `S` after any command, or use `run ... -Save` (`--save` on Linux), to write the exact on-screen output to a .txt file with a header (command, time, host, user) in the reports folder.
 - Command line verbs: `flow`, `run`, `report`, `download`, `status`, `list`, `selftest`. The launcher passes arguments through elevation.
 - Self test now validates every command handler, compiles and parses every fix flow and checks the software catalog.
 - New easter eggs, achievements and date-based greetings.
